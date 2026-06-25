@@ -1,25 +1,27 @@
-﻿using DesignPatterns.Models;
+using DesignPatterns.FactoryMethods;
+using DesignPatterns.Models;
 using DesignPatterns.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace DesignPatterns.Controllers
 {
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;
-
         private readonly IVehicleRepository _vehicleRepository;
+        private readonly CarFactoryResolver _carFactoryResolver;
 
-        public HomeController(IVehicleRepository vehicleRepository,ILogger<HomeController> logger)
+        public HomeController(
+            IVehicleRepository vehicleRepository,
+            ILogger<HomeController> logger,
+            CarFactoryResolver carFactoryResolver)
         {
             _vehicleRepository = vehicleRepository;
             _logger = logger;
+            _carFactoryResolver = carFactoryResolver;
         }
 
         public IActionResult Index()
@@ -35,14 +37,26 @@ namespace DesignPatterns.Controllers
         [HttpGet]
         public IActionResult AddMustang()
         {
-            _vehicleRepository.AddVehicle(new Car("red","Ford","Mustang"));
-            return Redirect("/");
+            return AddCar("Mustang");
         }
 
         [HttpGet]
         public IActionResult AddExplorer()
         {
-            _vehicleRepository.AddVehicle(new Car("red", "Ford", "Explorer"));
+            return AddCar("Explorer");
+        }
+
+        [HttpGet]
+        public IActionResult AddEscape()
+        {
+            return AddCar("Escape");
+        }
+
+        private IActionResult AddCar(string modelName)
+        {
+            var factory = _carFactoryResolver.Resolve(modelName);
+            var vehicle = factory.Create();
+            _vehicleRepository.AddVehicle(vehicle);
             return Redirect("/");
         }
 
@@ -55,18 +69,16 @@ namespace DesignPatterns.Controllers
                 vehicle.StartEngine();
                 return Redirect("/");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
+                _logger.LogError(ex, "Error starting vehicle engine");
                 return Redirect($"/?error={ex.Message}");
             }
-          
         }
 
         [HttpGet]
         public IActionResult AddGas(string id)
         {
-
             try
             {
                 var vehicle = _vehicleRepository.Find(id);
@@ -75,7 +87,7 @@ namespace DesignPatterns.Controllers
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
+                _logger.LogError(ex, "Error adding gas to vehicle");
                 return Redirect($"/?error={ex.Message}");
             }
         }
@@ -89,15 +101,12 @@ namespace DesignPatterns.Controllers
                 vehicle.StopEngine();
                 return Redirect("/");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                ViewBag.ErrorMessage = ex.Message;
+                _logger.LogError(ex, "Error stopping vehicle engine");
                 return Redirect($"/?error={ex.Message}");
             }
-           
-           
         }
-
 
         public IActionResult Privacy()
         {

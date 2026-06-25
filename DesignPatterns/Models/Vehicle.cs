@@ -1,7 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace DesignPatterns.Models
 {
@@ -20,6 +18,13 @@ namespace DesignPatterns.Models
         public double Gas { get; set; }
         public double FuelLimit { get; set; }
 
+        // Propiedad solicitada por negocio: año actual por defecto.
+        public int Year { get; set; }
+
+        // Permite agregar nuevas propiedades por defecto sin modificar continuamente
+        // el constructor de Vehicle ni las acciones del controlador.
+        public IDictionary<string, string> DefaultProperties { get; set; }
+
         #endregion
 
         #region Constructors
@@ -31,6 +36,8 @@ namespace DesignPatterns.Models
             Brand = brand;
             Model = model;
             FuelLimit = fuelLimit;
+            Year = DateTime.Now.Year;
+            DefaultProperties = new Dictionary<string, string>();
         }
 
         #endregion
@@ -38,7 +45,7 @@ namespace DesignPatterns.Models
         #region Methods
         public void AddGas()
         {
-            if(Gas <= FuelLimit)
+            if (Gas <= FuelLimit)
             {
                 Gas += 0.1;
             }
@@ -47,6 +54,7 @@ namespace DesignPatterns.Models
                 throw new Exception("Gas Full");
             }
         }
+
         public void StartEngine()
         {
             if (_isEngineOn)
@@ -55,7 +63,7 @@ namespace DesignPatterns.Models
             }
             if (NeedsGas())
             {
-                throw new Exception("No enoguht gas. You need to go to Gas Station");
+                throw new Exception("No enough gas. You need to go to Gas Station");
             }
             _isEngineOn = true;
         }
@@ -74,13 +82,12 @@ namespace DesignPatterns.Models
         {
             if (!_isEngineOn)
             {
-                throw new Exception("Enigne already stopped");
+                throw new Exception("Engine already stopped");
             }
 
             _isEngineOn = false;
         }
 
         #endregion
-
     }
 }

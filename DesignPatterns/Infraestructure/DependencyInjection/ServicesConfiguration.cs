@@ -1,4 +1,5 @@
-﻿using DesignPatterns.Repositories;
+using DesignPatterns.FactoryMethods;
+using DesignPatterns.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace DesignPatterns.Infraestructure.DependencyInjection
@@ -7,9 +8,14 @@ namespace DesignPatterns.Infraestructure.DependencyInjection
     {
         public void ConfigureServices(IServiceCollection services)
         {
-            // Usar DBVehicleRepository al integrar Base de datos
-            //services.AddTransient<IVehicleRepository, DBVehicleRepository>();
+           
             services.AddTransient<IVehicleRepository, MyVehiclesRepository>();
+
+
+            services.AddTransient<CarFactory, MustangFactory>();
+            services.AddTransient<CarFactory, ExplorerFactory>();
+            services.AddTransient<CarFactory, FordEscapeFactory>();
+            services.AddTransient<CarFactoryResolver>();
         }
     }
 }
